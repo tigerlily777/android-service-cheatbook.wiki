@@ -29,3 +29,41 @@ Android 有规定：
 
 所有 UI 操作（修改 TextView、ImageView、Toast、Dialog…）
 必须在 主线程（Main Thread） 中进行！
+
+### ✅ 2️⃣ 所以我们需要一种机制：
+	• 在子线程做任务
+	• 任务做完后，切换回主线程更新 UI
+
+👉 这就是 Handler 出场的时刻！
+
+⸻
+
+🎯 Handler 做了什么？
+
+Handler 就是：
+✅ 一个“任务投递器”，你可以把工作交给它
+✅ 它会把任务安排到指定线程中执行
+
+⸻
+
+📦 举个最常见的例子：
+val handler = Handler(Looper.getMainLooper()) // 📌 指定发任务到主线程
+
+```kotlin
+Thread {
+    val result = downloadImageFromNetwork()
+
+    // 回主线程更新 UI
+    handler.post {
+        imageView.setImageBitmap(result)
+    }
+}.start()
+```
+
+🌈 这就是 Handler 的基本用途：
+
+跨线程地，把某段代码安全地安排到另一个线程执行（通常是主线程）
+
+✅ 结论一句话：
+
+Handler 是线程间通信的桥梁，最常见用法就是：子线程任务做完后，通过 Handler 把 UI 更新任务交还主线程。
