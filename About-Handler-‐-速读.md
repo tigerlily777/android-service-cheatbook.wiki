@@ -1,6 +1,7 @@
 ## 🧱 Step 1.1：Handler 是什么？为什么需要它？
-### ✅ 1️⃣ 场景引入（真实又经典）
 
+### ✅ 1️⃣ 场景引入（真实又经典）
+   
 你写了一个按钮，点击后开始加载一张大图：
 ```kotlin
 button.setOnClickListener {
@@ -67,3 +68,42 @@ Thread {
 ✅ 结论一句话：
 
 Handler 是线程间通信的桥梁，最常见用法就是：子线程任务做完后，通过 Handler 把 UI 更新任务交还主线程。
+
+### 🙋 提问：
+1. 创建Handler的时候传入的Looper是哪个线程的，handler就会post回哪个线程吗？
+答案： Yes.
+✅ Handler 的本质是：
+
+一个“任务调度器”，负责把你 post 的任务交给它内部绑定的 Looper 所在线程 去执行。
+
+你可以理解为：
+```kotlin
+Handler(handlerThread.looper) → post 任务 → 任务会在 handlerThread 线程中执行
+Handler(Looper.getMainLooper()) → post 任务 → 任务会在主线程执行
+```
+
+✅ 所以你传谁的 Looper，任务就在哪个线程上跑！
+
+🎯 代码验证示例:
+```kotlin
+val thread = HandlerThread("MyBackgroundThread")
+thread.start()
+
+val handler = Handler(thread.looper)
+
+handler.post {
+    Log.d("ThreadCheck", "Running on: ${Thread.currentThread().name}")
+}
+```
+output: `Running on: MyBackgroundThread`
+
+Main thread:
+```kotlin
+val mainHandler = Handler(Looper.getMainLooper())
+
+mainHandler.post {
+    Log.d("ThreadCheck", "Running on: ${Thread.currentThread().name}")
+}
+```
+
+output: `Running on: main`
