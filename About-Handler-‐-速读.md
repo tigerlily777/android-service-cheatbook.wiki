@@ -107,3 +107,68 @@ mainHandler.post {
 ```
 
 output: `Running on: main`
+
+## 🎯 Handler Step 1.2：掌握 postDelayed、postAtTime、removeCallbacks 等高级用法
+🎯 什么是 postDelayed()？
+
+Step1.1的 post {} 是「立刻执行任务」。
+而 postDelayed() 则是「延迟几秒后再执行任务」。
+
+语法格式：
+```kotlin
+handler.postDelayed({
+    // 这个代码将在 N 毫秒之后执行
+}, delayMillis)
+```
+
+🌟 小例子：3 秒后更新 TextView
+```kotlin
+val handler = Handler(Looper.getMainLooper())
+
+startButton.setOnClickListener {
+    statusText.text = "准备中..."
+
+    handler.postDelayed({
+        statusText.text = "3 秒后更新成功！🎉"
+    }, 3000)
+}
+```
+
+总结：
+| 方法                          | 用途                     |
+|-------------------------------|--------------------------|
+| `post(Runnable)`              | 马上执行任务              |
+| `postDelayed(Runnable, delayMillis)` | 延迟执行任务           |
+| `removeCallbacks(runnable)`   | 如果想取消任务，可以用这个方法取消 |
+
+### 🎯 Step 1.2 延伸 · 让 Handler 循环执行任务（定时器）
+🧪 示例目标：
+
+每隔 2 秒打印一次「打卡记录」，模拟定时器。
+🧱 实现方式：
+
+我们用递归 + postDelayed 实现循环执行！
+
+```kotlin
+val handler = Handler(Looper.getMainLooper())
+
+val runnable = object : Runnable {
+    override fun run() {
+        Log.d("HandlerTimer", "🕐 Tick at: ${System.currentTimeMillis()}")
+        handler.postDelayed(this, 2000) // 每 2 秒再执行一次自己
+    }
+}
+```
+开始计时：`handler.post(runnable)` 
+停止计时：`handler.removeCallbacks(runnable)`
+
+✅ 小结一句话：
+
+用 Handler 实现定时循环执行 = handler.postDelayed(runnable, 间隔时间) + runnable 自己再调自己
+
+应用场景：
+| 场景       | 用法描述                         |
+|------------|----------------------------------|
+| 倒计时     | 每秒更新 UI，减少数字            |
+| 心跳包     | 每 5 秒 ping 一次服务器           |
+| 自动轮播   | 每几秒切换一个图片                |
