@@ -1,3 +1,34 @@
+# Handler 两天速通版
+🧱 Day 1：基础概念 + 实战感受
+
+✨ Step 1.1 — Handler 是什么？解决了什么问题？
+
+→ 主线程不能做耗时任务，子线程不能更新 UI，Handler 是桥梁
+
+✨ Step 1.2 — post、postDelayed 怎么用？
+
+→ 真正看懂 handler.post {} 是干嘛的
+→ 用 Handler 模拟「延迟 2 秒更新 UI」
+
+✨ Step 1.3 — 写一个简单例子
+
+→ 用 Thread + Handler 实现：
+「后台耗时任务完成 → 主线程弹 Toast」
+
+⸻
+
+🧱 Day 2：Looper & HandlerThread + 应用整合（比如 Service）
+
+✨ Step 2.1 — 什么是 Looper？MessageQueue？
+
+→ 图示解释「任务排队执行机制」
+
+✨ Step 2.2 — 什么是 HandlerThread？为什么用它？
+
+→ 创建一个子线程 + Handler 来做任务（比如每2秒打印一次）
+
+✨ Step 2.3 — 回顾 Service 示例，突然通透！
+
 ## 🧱 Step 1.1：Handler 是什么？为什么需要它？
 
 ### ✅ 1️⃣ 场景引入（真实又经典）
@@ -172,3 +203,4 @@ val runnable = object : Runnable {
 | 倒计时     | 每秒更新 UI，减少数字            |
 | 心跳包     | 每 5 秒 ping 一次服务器           |
 | 自动轮播   | 每几秒切换一个图片                |
+***
