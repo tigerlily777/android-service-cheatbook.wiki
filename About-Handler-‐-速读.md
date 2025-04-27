@@ -79,9 +79,9 @@ Handler 就是：
 ⸻
 
 📦 举个最常见的例子：
-val handler = Handler(Looper.getMainLooper()) // 📌 指定发任务到主线程
 
 ```kotlin
+val handler = Handler(Looper.getMainLooper()) // 📌 指定发任务到主线程
 Thread {
     val result = downloadImageFromNetwork()
 
@@ -187,6 +187,7 @@ val runnable = object : Runnable {
     override fun run() {
         Log.d("HandlerTimer", "🕐 Tick at: ${System.currentTimeMillis()}")
         handler.postDelayed(this, 2000) // 每 2 秒再执行一次自己
+        handler.removeCallbacks(runnable) //取消计时
     }
 }
 ```
