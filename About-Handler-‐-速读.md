@@ -204,4 +204,70 @@ val runnable = object : Runnable {
 | 倒计时     | 每秒更新 UI，减少数字            |
 | 心跳包     | 每 5 秒 ping 一次服务器           |
 | 自动轮播   | 每几秒切换一个图片                |
-***
+
+## 🎯 Handler Step 1.3：HandlerThread 
+### ✅ 1️⃣ HandlerThread 是什么？
+HandlerThread 是一个自带 Looper 的 Thread。
+
+普通的 Thread {} 只是简单执行一段代码，跑完就死掉了。
+而 HandlerThread 特点是：
+| 特点                       | 说明                                       |
+|----------------------------|--------------------------------------------|
+| 自己创建了一个子线程         | 类似普通 Thread                           |
+| 自动启动一个 Looper         | 有自己的消息循环队列                      |
+| 可以不断接受、排队、执行任务  | 非常适合处理大量异步任务                   |
+| 持续运行                   | 适合管理多个异步任务，稳定且高效            |
+
+### ✅ 2️⃣ 为什么需要 HandlerThread？
+🌱 简单来说：
+	• Thread 是跑一次就结束
+	• HandlerThread 是能一直跑，随时安排任务
+| 需求                                | 说明                                           |
+|-------------------------------------|------------------------------------------------|
+| 需要在子线程持续接收/处理任务        | 比如后台下载、数据库同步、处理图片等            |
+| 需要子线程具备任务排队和延迟执行功能 | 普通 Thread 不能延迟或排队执行                 |
+| 避免频繁创建/销毁 Thread，节省性能开销 | HandlerThread 可以复用，运行稳定，效率高         |
+⸻
+### ✅ 3️⃣ HandlerThread 和 Handler 的配合：
+| 角色          | 作用                                               |
+|---------------|----------------------------------------------------|
+| HandlerThread | 提供一个子线程和它自己的 Looper                    |
+| Handler       | 绑定到 HandlerThread 的 Looper，在上面 post 任务     |
+| 任务           | 会按顺序在 HandlerThread 所在线程中执行              |
+
+✨ 来一段最小示例：
+```kotlin
+// 创建 HandlerThread
+val handlerThread = HandlerThread("BackgroundThread")
+handlerThread.start()
+
+// 拿到它的 Looper，创建 Handler
+val backgroundHandler = Handler(handlerThread.looper)
+
+// 给后台线程发任务
+backgroundHandler.post {
+    Log.d("HandlerThreadDemo", "当前线程: ${Thread.currentThread().name}")
+    // 在这里做后台耗时任务
+}
+```
+🌟 输出：`当前线程: BackgroundThread`
+
+🧠 核心理解一张图：
+Main Thread -------------------
+          ↓ (启动)
+HandlerThread("BackgroundThread") --- 有自己的 Looper
+          ↓ (post任务)
+Handler(绑定到这个Looper) --- 管理任务
+          ↓
+Runnable (异步执行)
+ 
+✅ 总结一句话：
+
+HandlerThread = 自带消息循环的子线程
+Handler = 把任务投递到 HandlerThread 的工具
+
+🌟 小应用场景
+	•	在 Service 里用 HandlerThread + Handler 做后台任务（比如定时上传）✅
+	•	在老版的 ViewModel 或 Controller 中处理 IO 操作 ✅
+	•	在自定义组件内部做独立线程调度 ✅
+
