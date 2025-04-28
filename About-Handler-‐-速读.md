@@ -267,7 +267,57 @@ HandlerThread = 自带消息循环的子线程
 Handler = 把任务投递到 HandlerThread 的工具
 
 🌟 小应用场景
-	•	在 Service 里用 HandlerThread + Handler 做后台任务（比如定时上传）✅
-	•	在老版的 ViewModel 或 Controller 中处理 IO 操作 ✅
-	•	在自定义组件内部做独立线程调度 ✅
+	• 在 Service 里用 HandlerThread + Handler 做后台任务（比如定时上传）✅
+	• 在老版的 ViewModel 或 Controller 中处理 IO 操作 ✅
+	• 在自定义组件内部做独立线程调度 ✅
 
+## 🧱 Step 2.1 — 什么是 Looper？什么是 MessageQueue？
+🎯 先来一个最直观的比喻
+
+想象一下：
+
+线程（Thread）就是一个办公室里的工作人员
+
+Looper 就是 工作人员面前的一张待办任务清单（一个循环看清单的动作）
+
+MessageQueue 是 那张清单上排队的任务
+
+Handler 就是 负责把任务写到清单上的小助手
+
+✅ 所以：
+	• Looper 不断循环检查清单（MessageQueue）
+	• 有任务？拿下来执行
+	• 没任务？继续等待
+
+📦 真实 Android 主线程（UI线程）工作机制
+
+Android 系统在 App 启动的时候，会自动帮**主线程（Main Thread）**做好这些事情：
+	• 创建一个 MessageQueue
+	• 创建一个 Looper
+	• 让 Looper 在主线程不断循环执行
+	• 你写的按钮点击、页面刷新、动画变化，都是靠往这个队列里添加任务完成的！
+
+🌟 这就是为什么：
+
+Android 规定「所有 UI 操作必须在主线程进行」
+因为只有主线程的 Looper 能处理 UI 相关的任务！
+
+🌈 举个真实例子：
+	• 你点击了一个按钮（比如 “提交”）
+	• 系统内部把「onClick()」这个任务投到主线程的 MessageQueue 里
+	• 主线程的 Looper 发现有新任务 → 取出 → 执行 onClick()
+	• 你的回调函数被调用了！
+
+所以，从来都不是 “你点按钮直接执行 onClick()”，而是：
+
+点击 → 投递到队列 → Looper 拿到 → 执行！
+
+🧠 关键记忆公式
+Thread + Looper + MessageQueue + Handler = Android的线程调度体系
+
+✨ 超简洁一句话总结
+
+Looper 是线程的大脑，MessageQueue 是大脑的任务清单，Handler 是写清单的小助手。
+
+🌱 你在主线程写 Handler，就是在给主线程 Looper 发任务。
+🌱 你在 HandlerThread 上写 Handler，就是在给 HandlerThread 的 Looper 发任务。
