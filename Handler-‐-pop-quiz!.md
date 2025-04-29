@@ -57,3 +57,37 @@ Handler 只能发送 Runnable，不能发送 Message。
 ✅ Q10. 简答题
 
 请用一句话解释什么是 Looper，它的作用是什么？
+
+Answer:
+
+✅ Q1 正确！主线程默认就有 Looper 和 MessageQueue。
+✅ Q2. wrong! 👉 除了主线程，其他线程默认没有 Looper，需要手动 Looper.prepare()（或者用 HandlerThread 帮你自动搞定）
+✅ Q3
+`val handlerThread = HandlerThread("MyThread")
+handlerThread.start()
+val backgroundHandler = Handler(handlerThread.looper)
+backgroundHandler.post(object: Runnable {...})`
+✅ Q4
+post = now
+postDelayed = later
+✅ Q5 不会自动取消，你得自己手动取消！
+✔️ 所以 Activity 销毁时，一定要记得 handler.removeCallbacks()！
+✅ Q6 	
+• removeCallbacks(runnable)
+• 如果用 HandlerThread，还要记得 handlerThread.quitSafely()
+✅ Q7 `handler.removeCallbacks(runnable)`
+✅ Q8	•	HandlerThread 线程复用+有任务队列
+	•	new Thread 每次都要新建/销毁，开销大，不适合重复任务
+✅ Q9 Yes. Handler 不止可以 post Runnable，还可以 send Message！
+```kotlin
+handler.sendMessage(Message)
+handler.obtainMessage()
+handler.dispatchMessage()
+```
+🌱 handleMessage() 只有你继承 Handler 并 override 时才用得上。
+✅ Q10
+Looper 是一个轮询调度器，不断从 MessageQueue 拿任务执行。
+没有任务就阻塞等，有任务就取出来执行。
+or 
+「Looper 会在绑定的线程中不断轮询任务队列，如果有任务就执行。」
+
